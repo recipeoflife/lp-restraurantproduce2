@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe of Life | 飲食新規事業の設計支援</title>
+<style>
+  :root {
+    --ink: #2f2822;
+    --ink-soft: #5f564c;
+    --muted: #8e8170;
+    --line: #dfd4c2;
+    --paper: #fffaf1;
+    --milk: #f7efe2;
+    --sage: #6b7658;
+    --sage-light: #eef0e5;
+    --clay: #9e745e;
+    --brass: #b79765;
+    --coffee: #3a302b;
+    --shadow: 0 24px 70px rgba(38, 38, 34, .14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Times New Roman", serif;
+    background: var(--paper);
+    color: var(--ink);
+    letter-spacing: .05em;
+  }
+  a { color: inherit; }
+
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 68px;
+    padding: 0 clamp(20px, 4vw, 56px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 250, 241, .86);
+    border-bottom: 1px solid rgba(216, 210, 195, .8);
+    backdrop-filter: blur(18px);
+  }
+  .nav-logo {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    height: 50px;
+  }
+  .nav-logo img {
+    display: block;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+  }
+  .nav-links {
+    display: flex;
+    gap: 26px;
+    align-items: center;
+  }
+  .nav-links a {
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .nav-links .nav-cta { color: #fffaf0; }
+  .nav-cta,
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 13px 22px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fffaf0;
+    font-size: 14px;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-decoration: none;
+    box-shadow: 0 14px 32px rgba(38, 38, 34, .18);
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .nav-cta {
+    min-height: 40px;
+    padding: 10px 18px;
+    font-size: 12px;
+  }
+  .btn:hover,
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    background: #11110f;
+    box-shadow: 0 18px 38px rgba(38, 38, 34, .22);
+  }
+  .btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  section,
+  .section-inner {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+  section { padding: 64px 0; }
+  section,
+  .final-cta,
+  .contact {
+    scroll-margin-top: 88px;
+  }
+  .band {
+    max-width: none;
+    width: 100%;
+    background: var(--milk);
+  }
+  .band .section-inner { padding: 64px 0; }
+  .section-kicker {
+    margin-bottom: 16px;
+    font-size: 11px;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: .22em;
+    color: var(--clay);
+    text-transform: uppercase;
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+    gap: 48px;
+    align-items: end;
+    margin-bottom: 28px;
+  }
+  h1, h2, h3 { font-weight: 500; letter-spacing: .08em; }
+  .section-title {
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.45;
+  }
+  .section-lead {
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 2;
+  }
+
+  .hero {
+    position: relative;
+    min-height: calc(100vh - 68px);
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 18% 24%, rgba(255, 255, 255, .96) 0%, rgba(255, 250, 241, .88) 26%, rgba(255, 250, 241, .55) 44%, rgba(255, 250, 241, .1) 66%),
+      linear-gradient(90deg, rgba(255, 250, 241, .94) 0%, rgba(255, 250, 241, .72) 33%, rgba(255, 250, 241, .16) 64%, rgba(255, 250, 241, 0) 100%),
+      url("assets/hero-menu-strategy.png") center right / cover no-repeat;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(115deg, rgba(255, 244, 226, .38), rgba(255, 244, 226, 0) 48%),
+      radial-gradient(circle at 28% 18%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 28%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 64px;
+    background: linear-gradient(0deg, rgba(255, 253, 248, 1), rgba(255, 253, 248, 0));
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 82px 0 92px;
+  }
+  .hero-copy { max-width: 680px; }
+  .hero-target {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding: 8px 13px;
+    border: 1px solid rgba(158, 116, 94, .28);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .hero-target::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--brass);
+  }
+  .hero-pretitle {
+    margin: 0 0 10px;
+    color: var(--clay);
+    font-size: clamp(15px, 1.7vw, 20px);
+    line-height: 1.8;
+    letter-spacing: .14em;
+  }
+  .hero h1 {
+    color: var(--ink);
+    font-size: clamp(34px, 4.7vw, 58px);
+    line-height: 1.55;
+    margin-bottom: 28px;
+    text-shadow: 0 1px 18px rgba(255, 250, 241, .72);
+  }
+  .hero h1 span {
+    display: block;
+    color: var(--clay);
+  }
+  .hero-sub {
+    max-width: 580px;
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 2.15;
+    margin-bottom: 34px;
+    text-shadow: 0 1px 14px rgba(255, 250, 241, .78);
+  }
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .hero .btn {
+    background: var(--coffee);
+    color: #fffaf0;
+  }
+  .hero .btn.secondary {
+    background: rgba(255, 250, 241, .5);
+    color: var(--ink);
+    border-color: rgba(158, 116, 94, .32);
+  }
+  .hero-proof {
+    position: absolute;
+    right: 0;
+    bottom: 52px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(560px, 50vw);
+    border: 1px solid rgba(158, 116, 94, .24);
+    background: rgba(255, 250, 241, .7);
+    backdrop-filter: blur(18px);
+  }
+  .proof-item {
+    padding: 20px 22px;
+    border-right: 1px solid rgba(158, 116, 94, .22);
+  }
+  .proof-item:last-child { border-right: 0; }
+  .proof-num {
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .proof-label {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .problem-grid,
+  .service-grid,
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .problem-card,
+  .service-card,
+  .case-card,
+  .type-card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(255, 253, 248, .78);
+  }
+  .problem-card {
+    min-height: 150px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .problem-num,
+  .step-num,
+  .case-tag,
+  .type-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--clay);
+  }
+  .problem-text {
+    margin-top: 18px;
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .flow-wrap {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .flow-list {
+    display: grid;
+    gap: 10px;
+  }
+  .flow-step {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 18px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+  }
+  .flow-step.highlight {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fffaf0;
+  }
+  .flow-step h3 {
+    margin-bottom: 5px;
+    font-size: 16px;
+  }
+  .flow-step p {
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .flow-step.highlight p { color: rgba(255, 250, 240, .7); }
+  .flow-note {
+    position: sticky;
+    top: 92px;
+    padding: 30px;
+    border-radius: 8px;
+    background: var(--sage);
+    color: #fffaf0;
+    box-shadow: var(--shadow);
+  }
+  .flow-note h3 {
+    margin-bottom: 14px;
+    font-size: 21px;
+    line-height: 1.55;
+  }
+  .flow-note p {
+    color: rgba(255, 250, 240, .75);
+    font-size: 14px;
+    line-height: 2;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .about-photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--milk);
+  }
+  .about-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .about-photo figcaption {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    padding: 18px;
+    border-radius: 8px;
+    background: rgba(255, 253, 248, .86);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    backdrop-filter: blur(12px);
+  }
+  .caption-role {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.7;
+    letter-spacing: .08em;
+  }
+  .caption-name {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+  .stat {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--milk);
+  }
+  .stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--sage);
+  }
+  .stat-label {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .about-bio {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 2.05;
+  }
+  .about-media {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+  .professional-panel {
+    margin-top: 24px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(255, 253, 248, .74);
+  }
+  .professional-title {
+    margin-bottom: 14px;
+    color: var(--clay);
+    font-size: 18px;
+    line-height: 1.6;
+    letter-spacing: .08em;
+  }
+  .professional-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .professional-item {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 14px 8px;
+    border-radius: 8px;
+    background: var(--milk);
+    color: var(--ink-soft);
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .professional-item svg {
+    width: 42px;
+    height: 42px;
+    color: var(--coffee);
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+  .professional-note {
+    margin-top: 14px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.9;
+  }
+  .media-tag,
+  .case-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fffdf8;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .service-card {
+    padding: 28px;
+    background: var(--paper);
+  }
+  .service-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: var(--sage-light);
+    color: var(--sage);
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .service-title {
+    margin-bottom: 10px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .service-body {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .service-note {
+    margin-top: 24px;
+    padding: 22px 26px;
+    border-left: 4px solid var(--sage);
+    background: #fffdf8;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .option-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(320px, 1.1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .option-lead {
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 2.05;
+  }
+  .option-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .option-tag {
+    padding: 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 253, 248, .78);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1;
+  }
+  .option-plan-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .option-plan {
+    padding: 22px 18px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(255, 253, 248, .82);
+  }
+  .option-plan.featured {
+    border-color: rgba(158, 116, 94, .48);
+    background: #fffdf8;
+    box-shadow: 0 18px 48px rgba(58, 48, 43, .08);
+  }
+  .option-plan-kicker {
+    color: var(--clay);
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .option-plan h3 {
+    margin: 10px 0 8px;
+    font-size: 20px;
+    line-height: 1.4;
+  }
+  .option-price {
+    margin-bottom: 14px;
+    color: var(--ink);
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+  .option-plan p {
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .diag-widget {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(28px, 4vw, 42px);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(255, 253, 248, .82);
+    box-shadow: var(--shadow);
+  }
+  .diag-widget * {
+    box-sizing: border-box;
+  }
+  .diag-widget .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .diag-widget .prog-bar {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 28px;
+  }
+  .diag-widget .prog-dot {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: #dfd4c2;
+  }
+  .diag-widget .prog-dot.done { background: #9e745e; }
+  .diag-widget .prog-dot.active { background: #b79765; }
+  .diag-widget .step { display: none; }
+  .diag-widget .step.active { display: block; }
+  .diag-widget .q-num {
+    margin-bottom: 8px;
+    color: #8e8170;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: .18em;
+  }
+  .diag-widget .q-text {
+    margin-bottom: 5px;
+    color: #2f2822;
+    font-size: clamp(20px, 2.6vw, 25px);
+    font-weight: 500;
+    line-height: 1.65;
+  }
+  .diag-widget .q-hint {
+    margin-bottom: 20px;
+    color: #5f564c;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .diag-widget .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .diag-widget .cbtn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px solid #dfd4c2;
+    border-radius: 10px;
+    background: #fff;
+    color: #2f2822;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.55;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+  }
+  .diag-widget .cbtn:hover,
+  .diag-widget .cbtn.sel {
+    border-color: #9e745e;
+    background: #fff8f2;
+  }
+  .diag-widget .clabel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border: 1px solid #dfd4c2;
+    border-radius: 50%;
+    color: #8e8170;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 12px;
+  }
+  .diag-widget .cbtn.sel .clabel {
+    border-color: #9e745e;
+    background: #9e745e;
+    color: #fff;
+  }
+  .diag-widget .nxt {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 12px 28px;
+    border: 0;
+    border-radius: 8px;
+    background: #3a302b;
+    color: #fffaf0;
+    cursor: pointer;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+  .diag-widget .nxt.vis { display: inline-flex; }
+  .diag-widget .res { display: none; }
+  .diag-widget .res.vis { display: block; }
+  .diag-widget .res-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    color: #9e745e;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: .16em;
+  }
+  .diag-widget .res-type::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 1px;
+    background: #b79765;
+  }
+  .diag-widget .res-title {
+    margin-bottom: 16px;
+    color: #2f2822;
+    font-size: clamp(22px, 2.8vw, 28px);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  .diag-widget .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .diag-widget .chip {
+    padding: 3px 10px;
+    border: 1px solid #dfd4c2;
+    border-radius: 999px;
+    color: #8e8170;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 11px;
+  }
+  .diag-widget .chip.gap {
+    border-color: #c97b5a;
+    background: #fff5ef;
+    color: #9e6040;
+  }
+  .diag-widget .res-body {
+    margin-bottom: 28px;
+    padding-left: 16px;
+    border-left: 2px solid #d4bfa0;
+    color: #5f564c;
+    font-size: 14px;
+    line-height: 2.1;
+  }
+  .diag-widget .res-body p { margin-bottom: 14px; }
+  .diag-widget .divider-line {
+    margin: 24px 0;
+    border: 0;
+    border-top: 1px solid #dfd4c2;
+  }
+  .diag-widget .cta-label {
+    margin-bottom: 12px;
+    color: #8e8170;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: .14em;
+  }
+  .diag-widget .cta-lead {
+    margin-bottom: 18px;
+    color: #5f564c;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .diag-widget .email-wrap { margin-bottom: 6px; }
+  .diag-widget .email-wrap input {
+    width: 100%;
+    height: 42px;
+    padding: 10px 14px;
+    border: 1px solid #dfd4c2;
+    border-radius: 8px;
+    background: #fff;
+    color: #2f2822;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+  .diag-widget .email-wrap input:focus { border-color: #9e745e; }
+  .diag-widget .email-wrap input.err { border-color: #c0392b; }
+  .diag-widget .err-msg {
+    display: none;
+    margin-bottom: 12px;
+    color: #c0392b;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 12px;
+  }
+  .diag-widget .err-msg.vis { display: block; }
+  .diag-widget .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .diag-widget .btn-primary,
+  .diag-widget .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 13px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-decoration: none;
+  }
+  .diag-widget .btn-primary {
+    border: 0;
+    background: #3a302b;
+    color: #fffaf0;
+  }
+  .diag-widget .btn-secondary {
+    border: 1px solid #dfd4c2;
+    background: transparent;
+    color: #2f2822;
+  }
+  .diag-widget .success-msg {
+    display: none;
+    margin-top: 10px;
+    color: #2c7a4b;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 13px;
+  }
+  .diag-widget .success-msg.vis { display: block; }
+  .diag-widget .consult-note {
+    margin-top: 10px;
+    color: #8e8170;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .case-card {
+    overflow: hidden;
+    padding: 30px;
+    background: var(--paper);
+  }
+  .case-media {
+    margin: -30px -30px 24px;
+    aspect-ratio: 570 / 360;
+    overflow: hidden;
+    background: var(--milk);
+  }
+  .case-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .35s ease;
+  }
+  .case-card:hover .case-media img {
+    transform: scale(1.025);
+  }
+  .case-result {
+    margin: 18px 0 12px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.55;
+  }
+  .case-body {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .case-result-note {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--clay);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.8;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--line);
+  }
+  .faq-item {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 40px;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .faq-q {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.7;
+  }
+  .faq-q::before {
+    content: "Q";
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--sage-light);
+    color: var(--sage);
+    font-size: 12px;
+  }
+  .faq-a {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 2;
+  }
+
+  .final-cta {
+    padding: 68px 0;
+    background:
+      linear-gradient(120deg, rgba(58, 48, 43, .92), rgba(107, 118, 88, .84)),
+      url("assets/hero-menu-strategy.png") center / cover no-repeat;
+    color: #fffaf0;
+  }
+  .final-cta-inner {
+    width: min(920px, calc(100% - 40px));
+    margin: 0 auto;
+    text-align: center;
+  }
+  .final-cta h2 {
+    margin-bottom: 18px;
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.45;
+  }
+  .final-cta p {
+    margin: 0 auto 30px;
+    max-width: 620px;
+    color: rgba(255, 250, 240, .72);
+    font-size: 15px;
+    line-height: 2;
+  }
+  .final-cta .btn {
+    background: #fffaf0;
+    color: var(--ink);
+  }
+  .contact {
+    max-width: none;
+    width: 100%;
+    padding: 0;
+    background:
+      radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .92), rgba(255, 250, 241, 0) 30%),
+      var(--paper);
+  }
+  .contact-inner {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 68px 0;
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(320px, 1.15fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .contact-copy {
+    position: sticky;
+    top: 92px;
+  }
+  .contact-copy h2 {
+    margin-bottom: 18px;
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.55;
+  }
+  .contact-copy p {
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 2.1;
+  }
+  .contact-note {
+    margin-top: 24px;
+    padding: 18px 20px;
+    border-left: 4px solid var(--sage);
+    background: rgba(247, 239, 226, .86);
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.9;
+  }
+  .contact-form {
+    display: grid;
+    gap: 16px;
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(255, 253, 248, .92);
+    box-shadow: var(--shadow);
+  }
+  .contact-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .contact-form label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .08em;
+  }
+  .contact-form label span {
+    margin-left: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fffdf8;
+    color: var(--ink);
+    font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", serif;
+    font-size: 14px;
+    letter-spacing: .04em;
+  }
+  .contact-form input,
+  .contact-form select {
+    height: 48px;
+    padding: 0 14px;
+  }
+  .contact-form textarea {
+    min-height: 140px;
+    padding: 14px;
+    resize: vertical;
+    line-height: 1.8;
+  }
+  .contact-form input::placeholder,
+  .contact-form textarea::placeholder {
+    color: #9a9283;
+  }
+  .contact-submit {
+    width: 100%;
+    height: 54px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--coffee);
+    color: #fffaf0;
+    font-family: "Helvetica Neue", "Yu Gothic", YuGothic, Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    cursor: pointer;
+  }
+  .contact-privacy {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .contact-embed {
+    min-height: 420px;
+    align-content: center;
+  }
+  .contact-embed iframe {
+    width: 100%;
+    min-height: 640px;
+    border: 0;
+  }
+  .contact-link-panel {
+    min-height: 360px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+  .contact-link-panel p {
+    margin-bottom: 24px;
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 2;
+  }
+  footer {
+    padding: 34px 40px;
+    background: var(--coffee);
+    text-align: center;
+  }
+  footer p,
+  footer a {
+    color: rgba(255, 250, 240, .58);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-decoration: none;
+  }
+  footer a:hover {
+    color: #c9b88f;
+  }
+
+  @media (max-width: 900px) {
+    .nav-links a:not(.nav-cta) { display: none; }
+    .hero { min-height: auto; background-position: 62% center; }
+    .hero-inner { padding: 64px 0 130px; }
+    .hero-proof {
+      left: 20px;
+      right: 20px;
+      bottom: 34px;
+      width: auto;
+    }
+    .section-head,
+    .flow-wrap,
+    .about-grid,
+    .option-wrap,
+    .contact-inner,
+    .faq-item {
+      grid-template-columns: 1fr;
+    }
+    .flow-note { position: static; }
+    .contact-copy { position: static; }
+    .about-stats { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .site-nav { height: 62px; padding: 0 16px; }
+    .nav-cta { padding: 9px 12px; font-size: 11px; }
+    section { padding: 52px 0; }
+    .band .section-inner { padding: 52px 0; }
+    .hero-inner,
+    section,
+    .section-inner { width: min(100% - 28px, 1120px); }
+    .hero-inner { padding: 56px 0; }
+    .hero h1 { font-size: 34px; }
+    .hero-actions { align-items: stretch; }
+    .btn { width: 100%; }
+    .hero-proof {
+      position: static;
+      width: 100%;
+      margin-top: 28px;
+      grid-template-columns: 1fr;
+    }
+    .proof-item {
+      padding: 12px 16px;
+      border-right: 0;
+      border-bottom: 1px solid rgba(255, 250, 240, .18);
+    }
+    .proof-item:last-child { border-bottom: 0; }
+    .problem-grid,
+    .service-grid,
+    .option-plan-grid,
+    .professional-grid,
+    .case-grid {
+      grid-template-columns: 1fr;
+    }
+    .flow-step {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .diag-widget { padding: 22px; }
+    .diag-widget .btn-primary,
+    .diag-widget .btn-secondary { width: 100%; }
+    .contact-inner {
+      width: min(100% - 28px, 1120px);
+      padding: 56px 0;
+    }
+    .contact-form { padding: 22px; }
+    .contact-row { grid-template-columns: 1fr; }
+    .nav-logo { height: 42px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a class="nav-logo" href="#top" aria-label="Recipe of Life">
+    <img src="assets/rol-logo-transparent.png" alt="Recipe of Life">
+  </a>
+  <div class="nav-links">
+    <a href="#case">実績</a>
+    <a href="#service">サービス</a>
+    <a href="#faq">よくある質問</a>
+    <a href="#contact" class="nav-cta">無料相談を予約する</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-target">新規事業として飲食参入を検討している経営者・事業責任者の方へ</div>
+        <p class="hero-pretitle">メニュー開発のその前に・・・</p>
+        <h1>飲食新規事業を、<span>利益の出る構造から設計する。</span></h1>
+        <p class="hero-sub">
+          メニューのイメージはある。でも、なぜそれが売れるかを説明できますか。
+          点在するやりたいことを整理し、コンセプト・価格・運営までつながる形にします。
+        </p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn">無料相談を予約する（30分）</a>
+          <a href="#structure" class="btn secondary">設計の考え方を見る</a>
+        </div>
+      </div>
+      <div class="hero-proof" aria-label="Recipe of Lifeの実績">
+        <div class="proof-item">
+          <div class="proof-num">12年+</div>
+          <div class="proof-label">食ビジネス支援実績</div>
+        </div>
+        <div class="proof-item">
+          <div class="proof-num">30社</div>
+          <div class="proof-label">カフェ開業支援実績</div>
+        </div>
+        <div class="proof-item">
+          <div class="proof-num">3000点+</div>
+          <div class="proof-label">累計納品レシピ数</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="problem">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">02 / Problem</p>
+        <h2 class="section-title">メニューを決める前に、整理すべきことがあります。</h2>
+      </div>
+      <p class="section-lead">
+        飲食事業は、料理だけでは成立しません。誰に、どの価格で、どんな体験として届けるのか。その整合性が利益を左右します。
+      </p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-num">01</div>
+        <p class="problem-text">メニューのイメージはあるが、誰に頼めばいいかわからない</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-num">02</div>
+        <p class="problem-text">自社でやろうとしたが、どこから手をつければいいか迷っている</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-num">03</div>
+        <p class="problem-text">飲食の経験がなく、参入後のリスクが具体的に見えない</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-num">04</div>
+        <p class="problem-text">メニュー・空間・ターゲット・価格がバラバラのまま進んでいる</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="structure" class="band">
+    <div class="section-inner">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">03 / Structure</p>
+          <h2 class="section-title">メニュー開発は、全体設計の一部にすぎません。</h2>
+        </div>
+        <p class="section-lead">
+          多くの企業が「メニューをつくる」ことから始めます。けれど利益の出る飲食事業には、メニューの前に設計すべき順番があります。
+        </p>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-list">
+          <div class="flow-step highlight">
+            <div class="step-num">STEP 1</div>
+            <div>
+              <h3>コンセプト設計</h3>
+              <p>誰に・何を・なぜ提供するか。ここがすべての起点です。</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="step-num">STEP 2</div>
+            <div>
+              <h3>ターゲット・価格設計</h3>
+              <p>客層、利用シーン、価格帯の整合性を構造化します。</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="step-num">STEP 3</div>
+            <div>
+              <h3>メニュー開発</h3>
+              <p>コンセプトに沿った、売れる理由のあるメニューを設計します。</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="step-num">STEP 4</div>
+            <div>
+              <h3>スタッフ・運営設計</h3>
+              <p>現場で再現できる提供体制とオペレーションを組み立てます。</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="step-num">STEP 5</div>
+            <div>
+              <h3>店舗・器の設計</h3>
+              <p>世界観と機能を両立させる空間づくりへ接続します。</p>
+            </div>
+          </div>
+        </div>
+        <aside class="flow-note">
+          <h3>STEP 3から始めると、店の軸が曖昧になります。</h3>
+          <p>
+            Recipe of Lifeは、メニュー単体ではなく事業の構造から整理します。打ち手を増やす前に、判断基準をつくる。そこから、売れるメニューと続けられる運営を設計します。
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">04 / About</p>
+        <h2 class="section-title">食ビジネスの構造を設計する、専門家チームです。</h2>
+      </div>
+      <p class="section-lead">
+        食の表現と事業性の両方を見ながら、経営者の構想を実行できる形へ翻訳します。
+      </p>
+    </div>
+    <div class="about-grid">
+      <figure class="about-photo">
+        <img src="assets/profile-img.jpg" alt="河合 真由子">
+        <figcaption>
+          <span class="caption-role">フードコンサルタント / 食の体験設計ディレクター</span>
+          <span class="caption-name">河合 真由子</span>
+        </figcaption>
+      </figure>
+      <div>
+        <div class="about-stats">
+          <div class="stat">
+            <div class="stat-num">12年+</div>
+            <div class="stat-label">食ビジネス支援実績</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">30社</div>
+            <div class="stat-label">カフェ開業支援実績</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">3000点+</div>
+            <div class="stat-label">累計納品レシピ数</div>
+          </div>
+        </div>
+        <p class="about-bio">
+          株式会社レシピオブライフ代表。フードコンサルタント、食の体験設計ディレクター。食ブランドの方向性設計、メニュー開発、カフェ開業支援、フードスタイリングまで、食ビジネスの全体を構造的に設計することを専門とする。これまでのカフェ開業支援実績は30社、累計納品レシピ数3000点以上。書籍「盛り付けの基本とアイデア」監修。
+        </p>
+        <div class="professional-panel">
+          <h3 class="professional-title">プロフェッショナルが対応</h3>
+          <div class="professional-grid" aria-label="案件に応じて対応する専門家">
+            <div class="professional-item">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 16c-4.5-5.5 4-12 8-6 4-6 12.5.5 8 6"/><path d="M15 17h18v8c0 6-4 11-9 11s-9-5-9-11z"/><path d="M18 36l-6 4v5"/><path d="M30 36l6 4v5"/><path d="M20 22v2M24 22v2M28 22v2"/></svg>
+              <span>シェフ</span>
+            </div>
+            <div class="professional-item">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="7"/><path d="M13 43c1-9 5-14 11-14s10 5 11 14"/><path d="M16 8c3-4 13-4 16 0"/><path d="M18 34h12"/><path d="M20 38h8"/></svg>
+              <span>管理栄養士</span>
+            </div>
+            <div class="professional-item">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="10" width="28" height="28" rx="4"/><path d="M16 18h16M16 24h10M16 30h14"/><path d="M34 34l5 5"/></svg>
+              <span>フード<br>コーディネーター</span>
+            </div>
+            <div class="professional-item">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 28c0-6 4-11 10-11s10 5 10 11"/><path d="M12 28h24v5H12z"/><path d="M15 33l3 9h12l3-9"/><path d="M18 17c-1-5 3-9 6-5 3-4 7 0 6 5"/></svg>
+              <span>製菓衛生師</span>
+            </div>
+          </div>
+          <p class="professional-note">案件の業態・ニーズに合わせて、食の専門家がチームで担当します。</p>
+        </div>
+        <div class="about-media">
+          <span class="media-tag">NHK</span>
+          <span class="media-tag">日本テレビ</span>
+          <span class="media-tag">フジテレビ</span>
+          <span class="media-tag">ぐるなび</span>
+          <span class="media-tag">ESSE</span>
+          <span class="media-tag">Mart</span>
+          <span class="media-tag">他多数</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="service" class="band">
+    <div class="section-inner">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">05 / Service</p>
+          <h2 class="section-title">「何をつくるか」より前に、「なぜつくるか」を整理します。</h2>
+        </div>
+        <p class="section-lead">
+          構想段階から開業前まで、必要な支援範囲を見極めて伴走します。
+        </p>
+      </div>
+      <div class="service-grid">
+        <div class="service-card">
+          <div class="service-icon">1</div>
+          <h3 class="service-title">参入コンセプトの設計</h3>
+          <p class="service-body">ターゲット・提供価値・競合との差別化を構造化。点在するやりたいことを、事業の軸として整理します。</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">2</div>
+          <h3 class="service-title">メニューと価格の構造化</h3>
+          <p class="service-body">コンセプトに沿ったメニュー設計と、利益の出る価格帯の設計。売れるメニューは、目的から逆算してつくります。</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">3</div>
+          <h3 class="service-title">オープン前トレーニング</h3>
+          <p class="service-body">スタッフが再現できる提供体制の構築。マニュアルではなく、理解から始まる運営設計を行います。</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">4</div>
+          <h3 class="service-title">売上設計のサポート</h3>
+          <p class="service-body">客単価・回転数・原価率の設計から、開業後の数値管理まで。利益の構造を事前に設計します。</p>
+        </div>
+      </div>
+      <p class="service-note">
+        支援規模はプロジェクトにより異なります。単発のメニュー開発のみのご依頼も承りますが、成果につなげるためにコンセプト確認を合わせてお勧めしています。
+      </p>
+    </div>
+  </section>
+
+  <section id="option-instagram">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">Option / Instagram</p>
+        <h2 class="section-title">開業後の発信設計まで、必要に応じて伴走します。</h2>
+      </div>
+      <p class="section-lead">
+        店舗・カフェ・食品ブランドのInstagramを、世界観設計から投稿企画、撮影ディレクションまで整える月額オプションです。
+      </p>
+    </div>
+    <div class="option-wrap">
+      <div>
+        <p class="option-lead">
+          メニューや店舗の方向性が固まった後は、その魅力をどう見せ、どう継続して伝えるかが重要です。Instagram伴走支援では、食ブランドらしい世界観づくりと月次運用の型づくりをサポートします。
+        </p>
+        <div class="option-tags">
+          <span class="option-tag">フィード / リール企画</span>
+          <span class="option-tag">ストーリーズ設計</span>
+          <span class="option-tag">月次レポート</span>
+          <span class="option-tag">オンラインMTG</span>
+          <span class="option-tag">撮影・スタイリング相談</span>
+        </div>
+      </div>
+      <div class="option-plan-grid">
+        <div class="option-plan">
+          <p class="option-plan-kicker">Light</p>
+          <h3>ライト</h3>
+          <p class="option-price">¥150,000 / 月〜</p>
+          <p>フィード2〜3本、リール2本、ストーリーズ設計、簡易フィードバック。</p>
+        </div>
+        <div class="option-plan featured">
+          <p class="option-plan-kicker">Standard</p>
+          <h3>スタンダード</h3>
+          <p class="option-price">¥280,000 / 月〜</p>
+          <p>投稿企画に加え、キャプション、ハッシュタグ更新、月次レポート、月1MTG。</p>
+        </div>
+        <div class="option-plan">
+          <p class="option-plan-kicker">Premium</p>
+          <h3>プレミアム</h3>
+          <p class="option-price">¥500,000 / 月〜</p>
+          <p>リール含むフル企画、KPI管理、月2MTG、ブランド戦略設計まで。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="check">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">07 / Check</p>
+        <h2 class="section-title">5問で、今の状況を確認してみましょう。</h2>
+      </div>
+      <p class="section-lead">
+        相談前に状況を整理したい方へ。回答内容をもとに、今の事業フェーズに合わせた整理ポイントをお送りします。
+      </p>
+    </div>
+    <div class="diag-widget">
+      <div class="wrap">
+        <div class="prog-bar" id="diag-prog">
+          <div class="prog-dot active" id="diag-d0"></div>
+          <div class="prog-dot" id="diag-d1"></div>
+          <div class="prog-dot" id="diag-d2"></div>
+          <div class="prog-dot" id="diag-d3"></div>
+          <div class="prog-dot" id="diag-d4"></div>
+        </div>
+
+        <div id="diag-step0" class="step active">
+          <p class="q-num">Q1 / 5</p>
+          <p class="q-text">現在の検討フェーズは？</p>
+          <p class="q-hint">今の準備状況を教えてください</p>
+          <div class="choices">
+            <button class="cbtn" type="button" onclick="diagAns(0,2,this)"><span class="clabel">A</span>まだ構想段階</button>
+            <button class="cbtn" type="button" onclick="diagAns(0,1,this)"><span class="clabel">B</span>具体的な事業計画に落とし込んでいる</button>
+            <button class="cbtn" type="button" onclick="diagAns(0,0,this)"><span class="clabel">C</span>具体的に動いている</button>
+          </div>
+          <button class="nxt" id="diag-n0" type="button" onclick="diagGo(1)">次へ →</button>
+        </div>
+
+        <div id="diag-step1" class="step">
+          <p class="q-num">Q2 / 5</p>
+          <p class="q-text">やりたいメニューや店のイメージはありますか？</p>
+          <p class="q-hint">料理ジャンル・雰囲気・参考にしている店など</p>
+          <div class="choices">
+            <button class="cbtn" type="button" onclick="diagAns(1,2,this)"><span class="clabel">A</span>具体的にある（参考店舗もある）</button>
+            <button class="cbtn" type="button" onclick="diagAns(1,1,this)"><span class="clabel">B</span>なんとなくある（料理ジャンルや方向性程度）</button>
+            <button class="cbtn" type="button" onclick="diagAns(1,0,this)"><span class="clabel">C</span>まだない</button>
+          </div>
+          <button class="nxt" id="diag-n1" type="button" onclick="diagGo(2)">次へ →</button>
+        </div>
+
+        <div id="diag-step2" class="step">
+          <p class="q-num">Q3 / 5</p>
+          <p class="q-text">想定するお客様像はありますか？</p>
+          <p class="q-hint">年齢・職業・来店動機まで具体的に描けているか</p>
+          <div class="choices">
+            <button class="cbtn" type="button" onclick="diagAns(2,2,this)"><span class="clabel">A</span>具体的にある（明確なペルソナがある）</button>
+            <button class="cbtn" type="button" onclick="diagAns(2,1,this)"><span class="clabel">B</span>なんとなくある（年齢・性別程度）</button>
+            <button class="cbtn" type="button" onclick="diagAns(2,0,this)"><span class="clabel">C</span>まだない</button>
+          </div>
+          <button class="nxt" id="diag-n2" type="button" onclick="diagGo(3)">次へ →</button>
+        </div>
+
+        <div id="diag-step3" class="step">
+          <p class="q-num">Q4 / 5</p>
+          <p class="q-text">お店の特徴を一言で言い表せますか？</p>
+          <p class="q-hint">お客様がわざわざ選ぶ理由・競合との違い</p>
+          <div class="choices">
+            <button class="cbtn" type="button" onclick="diagAns(3,2,this)"><span class="clabel">A</span>すぐ言える</button>
+            <button class="cbtn" type="button" onclick="diagAns(3,1,this)"><span class="clabel">B</span>なんとなくあるが言語化できていない</button>
+            <button class="cbtn" type="button" onclick="diagAns(3,0,this)"><span class="clabel">C</span>正直、言えない</button>
+          </div>
+          <button class="nxt" id="diag-n3" type="button" onclick="diagGo(4)">次へ →</button>
+        </div>
+
+        <div id="diag-step4" class="step">
+          <p class="q-num">Q5 / 5</p>
+          <p class="q-text">想定客単価の根拠を説明できますか？</p>
+          <p class="q-hint">「この価格帯を選んだ理由」を言葉にできるか</p>
+          <div class="choices">
+            <button class="cbtn" type="button" onclick="diagAns(4,2,this)"><span class="clabel">A</span>金額も根拠も説明できる</button>
+            <button class="cbtn" type="button" onclick="diagAns(4,1,this)"><span class="clabel">B</span>金額はあるが根拠はなんとなく</button>
+            <button class="cbtn" type="button" onclick="diagAns(4,0,this)"><span class="clabel">C</span>まだ決めていない</button>
+          </div>
+          <button class="nxt" id="diag-n4" type="button" onclick="diagShowRes()">結果を見る →</button>
+        </div>
+
+        <div class="res" id="diag-res">
+          <div id="diag-res-content"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="case" class="band">
+    <div class="section-inner">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">08 / Case</p>
+          <h2 class="section-title">支援実績</h2>
+        </div>
+        <p class="section-lead">
+          初期相談では、現状の整理から始めます。必要な支援だけを見極め、事業の成功確度を上げます。
+        </p>
+      </div>
+      <div class="case-grid">
+        <article class="case-card">
+          <figure class="case-media"><img src="assets/case-img_01.jpg" alt="Le Cafe Nufet（茨城県）の支援事例"></figure>
+          <span class="case-tag">CASE 01 / メニュー開発 / オペレーション設計 / 商品開発</span>
+          <h3 class="case-result">Le Cafe Nufet（茨城県）</h3>
+          <p class="case-body">シェフ不在でもフレンチビストロの世界観を維持できるよう、アルバイトスタッフで再現可能なオペレーション設計とメニュー体系を再構築。さらに冷凍販売用ケーキの商品開発も担当し、店内売上に加えた新たな収益の柱をつくりました。</p>
+          <p class="case-result-note">RESULT　予約の取れない人気カフェへ。冷凍商品は販路拡大へ展開中。</p>
+        </article>
+        <article class="case-card">
+          <figure class="case-media"><img src="assets/case-img_02.jpg" alt="こめらく 贅沢な、お茶漬け日和。ルミネエスト新宿店の支援事例"></figure>
+          <span class="case-tag">CASE 02 / コンセプト設計 / メニュー開発 / ブランディング</span>
+          <h3 class="case-result">こめらく 贅沢な、お茶漬け日和。ルミネエスト新宿店</h3>
+          <p class="case-body">初の商業施設出店に際し、既存店舗から女性ターゲットへの転換を支援。ターゲット層に合わせたメニュー構成の見直し、新規メニュー提案、器コーディネートまで担当。初日から行列ができるブランドへの転換を実現しました。</p>
+          <p class="case-result-note">RESULT　開店初日から行列。同コンセプトのもと他店舗展開へ。</p>
+        </article>
+        <article class="case-card">
+          <figure class="case-media"><img src="assets/case-img_03.jpg" alt="鳥と卵の専門店 鳥玉の支援事例"></figure>
+          <span class="case-tag">CASE 03 / 食器コンセプト設計 / ブランドアドバイザリー</span>
+          <h3 class="case-result">鳥と卵の専門店 鳥玉</h3>
+          <p class="case-body">沖縄発の定食ブランドがフランチャイズ展開・リブランディングを行うにあたり、食器コーディネートとブランドアドバイザリーを担当。親子連れや女性一人でも入りやすい食器コンセプトを提案し、串カツ田中HDへのブランド譲渡・全国展開に大きく貢献しました。</p>
+          <p class="case-result-note">RESULT　串カツ田中HDへブランド譲渡。全国展開へ。</p>
+        </article>
+        <article class="case-card">
+          <figure class="case-media"><img src="assets/case-img_04.jpg" alt="横濱一品香 麺菜茶寮 港北TOKYU S.C.店（イートアンドホールディングス）の支援事例"></figure>
+          <span class="case-tag">CASE 04 / コンセプト設計 / メニュー開発 / 空間・食器ディレクション</span>
+          <h3 class="case-result">横濱一品香 麺菜茶寮 港北TOKYU S.C.店（イートアンドホールディングス）</h3>
+          <p class="case-body">既存の中華料理店イメージを払拭し、女性・ママ層をターゲットにしたサードプレイス型店舗へ全面リブランディング。コンセプト設計から店名・ショルダーコピーの考案、シグネチャーメニュー開発、空間・食器のトータル提案まで一気通貫で担当しました。</p>
+          <p class="case-result-note">RESULT　開店当初よりターゲット層の行列が発生。独自開発の点心がSNSで話題化。開発メニューは他拠点・EC販売へ水平展開。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">09 / FAQ</p>
+        <h2 class="section-title">よくある質問</h2>
+      </div>
+      <p class="section-lead">検討初期でも問題ありません。曖昧な状態を整理するところからご相談いただけます。</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <p class="faq-q">飲食の経験がなくても相談できますか？</p>
+        <p class="faq-a">可能です。むしろ、開業前の段階でコンセプトや売上設計を整理することが重要です。飲食未経験だからこそ、最初に全体の構造を設計することが成功への最短ルートになります。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">メニュー開発だけの依頼は可能ですか？</p>
+        <p class="faq-a">承ります。ただし、成果につながるメニュー開発のためには、コンセプトやターゲット設計も合わせて確認することをお勧めしています。初回相談でご状況をお聞きした上でご提案します。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">費用の目安はどのくらいですか？</p>
+        <p class="faq-a">支援範囲によって変動します。コンセプト設計からメニュー開発・オープン支援まで一貫して行う場合、多くのプロジェクトで200万円以上になります。まずは無料相談で状況をお聞きした上でご提案します。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">どの段階から相談できますか？</p>
+        <p class="faq-a">まだ物件やメニューが決まっていない段階からご相談いただけます。「飲食をやりたいが何から始めればいいかわからない」という状態が、最も支援効果が高いフェーズです。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="final-cta">
+    <div class="final-cta-inner">
+      <h2>まず、30分話してみてください。</h2>
+      <p>
+        相談内容の準備は不要です。現在の状況をお聞かせいただくだけで構いません。打ち合わせの場で、整理すべきことが見えてきます。
+      </p>
+      <a href="#contact" class="btn">日程を選んで予約する</a>
+    </div>
+  </div>
+
+  <section id="contact" class="contact">
+    <div class="contact-inner">
+      <div class="contact-copy">
+        <p class="section-kicker">10 / Contact</p>
+        <h2>無料相談・<br>お問い合わせ</h2>
+        <p>
+          新規飲食参入、カフェ開業、メニュー開発、既存事業の食領域展開など、現在の状況をお聞かせください。初回は30分を目安に、整理すべき論点を一緒に確認します。
+        </p>
+        <p class="contact-note">
+          公式サイトのお問い合わせページへ移動します。<br>
+          内容を確認後、担当者よりご連絡いたします。
+        </p>
+      </div>
+      <div class="contact-form contact-link-panel">
+        <div>
+          <p>ご相談・お問い合わせは、公式サイトのフォームよりお送りください。</p>
+          <a class="btn" href="https://recipeoflife.jp/contact">お問い合わせページへ進む</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 <a href="https://recipeoflife.jp/">株式会社レシピオブライフ ｜ recipeoflife.jp</a></p>
+</footer>
+
+<script>
+  var diagSc = [0, 0, 0, 0, 0];
+  var diagGapNames = ["", "メニュー・イメージ", "ペルソナ設計", "コンセプトの言語化", "客単価の根拠"];
+  var diagPatterns = {
+    A: {
+      type: "TYPE A",
+      title: "土台はできています。<br>ただ、ここからが本番です。",
+      body: [
+        "土台はできています。ただ、準備が整っているように見えるこの段階が、実は最も注意が必要です。",
+        "事業計画に描いた客数・客単価・回転数は、厨房のレイアウト・人員配置・オペレーションの設計が噛み合ってはじめて成立します。メニューが決まれば厨房動線が変わり、人員計画が変わり、原価率が変わります。これらは工事が始まってからでは変えられません。",
+        "「計画はある。メニューのイメージもある。」その状態で見落としがちなのが、数字とオペレーションの整合です。飲食のプロでも難易度が高いこの工程を、開業前に一度専門家と確認することが、最も費用対効果の高い投資になります。"
+      ]
+    },
+    B: {
+      type: "TYPE B",
+      title: "やりたいことはある。<br>でも土台が、まだ空洞です。",
+      body: [
+        "やりたいことはある。でも「誰に・なにを・いくらで」提供するお店なのかが具体的に言語化されていない状態です。",
+        "この状態では、メニュー開発を進めても正解値がわからないまま迷走する可能性が高いです。まずは散らばった情報を整理するところから始めましょう。",
+        "具体的な作業に入る前にコンセプトを先に固めることが、結果的に最短ルートです。多くのご相談がこのパターンから始まっています。"
+      ]
+    },
+    C: {
+      type: "TYPE C",
+      title: "順番を間違えなければ、<br>ここからが一番強い。",
+      body: [
+        "順番を間違えなければ、ここからが一番強い。物件・メニュー・スタッフ・内装、すべての判断はお店の軸＝コンセプトが決まると速くなります。",
+        "最初にコンセプトを固めることで、無駄な遠回りをせずに開業できます。",
+        "まずは、あなたが考える理想のお店について一緒に話をしませんか？"
+      ]
+    }
+  };
+
+  function diagAns(q, s, el) {
+    diagSc[q] = s;
+    var step = document.getElementById("diag-step" + q);
+    var btns = step.querySelectorAll(".cbtn");
+    btns.forEach(function(btn) { btn.classList.remove("sel"); });
+    el.classList.add("sel");
+    document.getElementById("diag-n" + q).classList.add("vis");
+  }
+
+  function diagGo(idx) {
+    document.getElementById("diag-step" + (idx - 1)).classList.remove("active");
+    document.getElementById("diag-step" + idx).classList.add("active");
+    for (var i = 0; i < 5; i++) {
+      var dot = document.getElementById("diag-d" + i);
+      dot.className = "prog-dot";
+      if (i < idx) dot.classList.add("done");
+      else if (i === idx) dot.classList.add("active");
+    }
+  }
+
+  function diagShowRes() {
+    document.getElementById("diag-step4").classList.remove("active");
+    for (var i = 0; i < 5; i++) document.getElementById("diag-d" + i).className = "prog-dot done";
+    var total = diagSc[1] + diagSc[2] + diagSc[3] + diagSc[4];
+    var pattern = total >= 6 ? diagPatterns.A : total >= 3 ? diagPatterns.B : diagPatterns.C;
+    var gaps = [];
+    for (var j = 1; j <= 4; j++) {
+      if (diagSc[j] < 2) gaps.push(diagGapNames[j]);
+    }
+    var chipsHtml = gaps.length > 0
+      ? '<div class="chips">' + gaps.map(function(gap) { return '<span class="chip gap">未整理：' + gap + '</span>'; }).join("") + '</div>'
+      : '<div class="chips"><span class="chip">主要項目は整っています</span></div>';
+    var bodyHtml = '<div class="res-body">' + pattern.body.map(function(text) { return '<p>' + text + '</p>'; }).join("") + '</div>';
+
+    document.getElementById("diag-res-content").innerHTML =
+      '<p class="res-type">' + pattern.type + '</p>' +
+      '<p class="res-title">' + pattern.title + '</p>' +
+      chipsHtml +
+      bodyHtml +
+      '<hr class="divider-line">' +
+      '<p class="cta-label">NEXT STEP</p>' +
+      '<p class="cta-lead">まず30分、現状を聞かせてください。<br>準備不要です。今の状況をお話しいただくだけで、整理すべき論点が見えてきます。</p>' +
+      '<div class="email-wrap"><input type="email" id="diag-r-email" placeholder="name@example.com"></div>' +
+      '<p class="err-msg" id="diag-err-msg">メールアドレスを正しく入力してください</p>' +
+      '<div class="btn-row">' +
+      '<button class="btn-primary" type="button" onclick="diagDoEmail()">結果の詳細をメールで受け取る</button>' +
+      '<a class="btn-secondary" href="#contact">無料相談（30分）を予約する</a>' +
+      '</div>' +
+      '<p class="success-msg" id="diag-success-msg">送信しました。メールをご確認ください。</p>' +
+      '<p class="consult-note">無料相談はオンラインで対応しています。相談内容の準備は不要です。</p>';
+
+    document.getElementById("diag-res").classList.add("vis");
+  }
+
+  function diagDoEmail() {
+    var input = document.getElementById("diag-r-email");
+    var err = document.getElementById("diag-err-msg");
+    var success = document.getElementById("diag-success-msg");
+    var value = input ? input.value.trim() : "";
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    if (!valid) {
+      input.classList.add("err");
+      err.classList.add("vis");
+      success.classList.remove("vis");
+      return;
+    }
+    //TODO: オートビズ登録URL
+    input.classList.remove("err");
+    err.classList.remove("vis");
+    success.classList.add("vis");
+  }
+</script>
+
+</body>
+</html>
